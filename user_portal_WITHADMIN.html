@@ -1,0 +1,750 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Patient Portal - Book Appointment</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', system-ui, sans-serif;
+        }
+        body {
+            background: linear-gradient(135deg, #e0f2fe 0%, #f0f9ff 100%);
+            min-height: 100vh;
+            padding: 24px 20px;
+        }
+        .container {
+            max-width: 650px;
+            margin: 0 auto;
+        }
+        .card {
+            background: white;
+            border-radius: 28px;
+            padding: 32px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.1);
+        }
+        .header-section {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            flex-wrap: wrap;
+            gap: 16px;
+            margin-bottom: 8px;
+        }
+        h1 {
+            color: #0f5c6e;
+            font-size: 1.8rem;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .language-switcher {
+            display: flex;
+            gap: 8px;
+        }
+        .lang-btn {
+            background: #e2e8f0;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 40px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.75rem;
+            transition: all 0.2s;
+            color: #1e293b;
+        }
+        .lang-btn.active {
+            background: #0f5c6e;
+            color: white;
+        }
+        .lang-btn:hover:not(.active) {
+            background: #cbd5e1;
+        }
+        .privacy-badge {
+            background: #e6f4f0;
+            border-radius: 40px;
+            padding: 6px 16px;
+            font-size: 0.7rem;
+            display: inline-block;
+            margin-top: 12px;
+            color: #0a4654;
+        }
+        .quota-panel {
+            background: #f8fafc;
+            border-radius: 20px;
+            padding: 20px;
+            margin: 24px 0;
+            text-align: center;
+            border: 2px solid #e2e8f0;
+            transition: all 0.3s ease;
+        }
+        .quota-number {
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: #0f5c6e;
+            transition: all 0.2s ease;
+        }
+        .quota-updating {
+            opacity: 0.7;
+            transform: scale(0.95);
+        }
+        .quota-status {
+            font-size: 0.85rem;
+            margin-top: 8px;
+        }
+        .quota-status.full { color: #e76f51; }
+        .quota-status.low { color: #e9c46a; }
+        .quota-status.available { color: #2a9d8f; }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        label {
+            font-weight: 600;
+            display: block;
+            margin-bottom: 8px;
+            color: #1e293b;
+        }
+        .required-star {
+            color: #e76f51;
+            margin-left: 2px;
+        }
+        input, select {
+            width: 100%;
+            padding: 12px 16px;
+            border: 1.5px solid #e2e8f0;
+            border-radius: 14px;
+            font-size: 1rem;
+            transition: all 0.2s;
+        }
+        input:focus, select:focus {
+            outline: none;
+            border-color: #0f5c6e;
+            box-shadow: 0 0 0 3px rgba(15,92,110,0.1);
+        }
+        .btn {
+            background: #0f5c6e;
+            color: white;
+            border: none;
+            padding: 14px 24px;
+            border-radius: 40px;
+            font-weight: bold;
+            font-size: 1rem;
+            cursor: pointer;
+            width: 100%;
+            transition: 0.2s;
+        }
+        .btn:hover:not(:disabled) {
+            background: #0a4654;
+            transform: scale(0.98);
+        }
+        .btn:disabled {
+            background: #94a3b8;
+            cursor: not-allowed;
+            transform: none;
+        }
+        .message {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            padding: 12px 20px;
+            border-radius: 50px;
+            color: white;
+            z-index: 1000;
+            animation: slideIn 0.3s ease;
+            max-width: 350px;
+        }
+        .message.success { background: #2a9d8f; }
+        .message.error { background: #e76f51; }
+        .message.warning { background: #e9c46a; color: #5a4a1a; }
+        .message.info { background: #3498db; }
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(100%); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+        .info-text {
+            font-size: 0.7rem;
+            color: #64748b;
+            text-align: center;
+            margin-top: 20px;
+            padding-top: 16px;
+            border-top: 1px solid #e2e8f0;
+        }
+        .refresh-btn {
+            background: #64748b;
+            margin-top: 12px;
+            font-size: 0.85rem;
+        }
+        .last-updated {
+            font-size: 0.65rem;
+            color: #94a3b8;
+            margin-top: 8px;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="card">
+        <div class="header-section">
+            <div>
+                <h1>
+                    <span id="titleText">Patient Portal</span>
+                </h1>
+                <p id="subtitleText">Book your medical appointment securely</p>
+            </div>
+            <div class="language-switcher">
+                <button class="lang-btn" data-lang="en">🇺🇸 EN</button>
+                <button class="lang-btn" data-lang="pt">🇧🇷 PT</button>
+                <button class="lang-btn" data-lang="es">🇪🇸 ES</button>
+            </div>
+        </div>
+        <div class="privacy-badge" id="privacyBadge">🔒 Your privacy is protected • Other patients' data is never visible</div>
+
+        <div class="quota-panel" id="quotaPanel">
+            <div style="font-size: 0.85rem; color: #475569;" id="quotaLabel">Available slots for selected date</div>
+            <div class="quota-number" id="availableSlots">—</div>
+            <div class="quota-status" id="quotaStatus"></div>
+            <div class="last-updated" id="lastUpdated"></div>
+        </div>
+
+        <div class="form-group">
+            <label id="dateLabel">📅 Appointment date <span class="required-star">*</span></label>
+            <input type="date" id="dateInput" required>
+        </div>
+
+        <div class="form-group">
+            <label id="nameLabel">👤 Your full name <span class="required-star">*</span></label>
+            <input type="text" id="patientName" placeholder="e.g., Ana Maria Silva" autocomplete="off">
+        </div>
+
+        <div class="form-group">
+            <label id="hospitalLabel">🏥 Hospital / Clinic <span class="required-star">*</span></label>
+            <input type="text" id="hospitalInput" placeholder="e.g., Hospital Santa Catarina">
+        </div>
+
+        <div class="form-group">
+            <label id="addressLabel">📍 Address (optional)</label>
+            <input type="text" id="addressInput" placeholder="Street, number, neighborhood">
+        </div>
+
+        <div class="form-group">
+            <label id="specialtyLabel">🔬 Medical specialty <span class="required-star">*</span></label>
+            <select id="specialtySelect">
+                <option value="General Practice">General Practice</option>
+                <option value="Cardiology">Cardiology</option>
+                <option value="Dermatology">Dermatology</option>
+                <option value="Pediatrics">Pediatrics</option>
+                <option value="Orthopedics">Orthopedics</option>
+                <option value="Ophthalmology">Ophthalmology</option>
+                <option value="Neurology">Neurology</option>
+                <option value="Gynecology">Gynecology</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label id="timeLabel">⏰ Preferred time <span class="required-star">*</span></label>
+            <input type="time" id="timeInput" required>
+        </div>
+
+        <button class="btn" id="bookBtn">✅ Confirm my appointment</button>
+        <button class="btn refresh-btn" id="refreshBtn">🔄 Refresh availability</button>
+        <div class="info-text" id="infoText">
+            ⚡ This portal reads availability from the admin agenda.<br>
+            Your booking will appear in the administrator's system immediately.<br>
+            <strong>Daily limit: 30 appointments per day.</strong>
+        </div>
+    </div>
+</div>
+
+<script>
+
+    // ========== TRANSLATIONS ==========
+    const translations = {
+        en: {
+            title: "Patient Portal",
+            subtitle: "Book your medical appointment securely",
+            privacyBadge: "🔒 Your privacy is protected • Other patients' data is never visible",
+            quotaLabel: "Available slots for selected date",
+            dateLabel: "📅 Appointment date *",
+            nameLabel: "👤 Your full name *",
+            namePlaceholder: "e.g., Ana Maria Silva",
+            hospitalLabel: "🏥 Hospital / Clinic *",
+            hospitalPlaceholder: "e.g., Hospital Santa Catarina",
+            addressLabel: "📍 Address (optional)",
+            addressPlaceholder: "Street, number, neighborhood",
+            specialtyLabel: "🔬 Medical specialty *",
+            timeLabel: "⏰ Preferred time *",
+            bookBtn: "✅ Confirm my appointment",
+            refreshBtn: "🔄 Refresh availability",
+            infoText: "⚡ This portal reads availability from the admin agenda.<br>Your booking will appear in the administrator's system immediately.<br><strong>Daily limit: 30 appointments per day.</strong>",
+            fullyBooked: "❌ Fully booked. Please choose another date.",
+            lowAvailability: (remaining) => `⚠️ Only ${remaining} slot(s) left! Book soon.`,
+            available: (remaining) => `✅ ${remaining} slots available.`,
+            selectDate: "Select a date",
+            lastUpdated: "Last updated",
+            bookingSuccess: (patient, date, time, remaining) => `✅ Booking confirmed! ${patient}, your appointment on ${date} at ${time} is scheduled. ${remaining} slot(s) remaining.`,
+            quotaExceeded: (date, limit) => `❌ No available slots on ${date}. Maximum ${limit} appointments per day.`,
+            duplicateBooking: (date, time) => `⚠️ You already have a pending booking on ${date} at ${time}.`,
+            fillRequired: "Please fill all required fields",
+            invalidTime: "Invalid time format. Use HH:MM (24-hour)",
+            processing: "⏳ Processing...",
+            refreshComplete: "Availability refreshed",
+            adminUpdate: "📊 Availability updated by administrator",
+            errorOccurred: "An error occurred. Please try again.",
+            pleaseWait: "Please wait, processing your request..."
+        },
+        pt: {
+            title: "Portal do Paciente",
+            subtitle: "Agende sua consulta médica com segurança",
+            privacyBadge: "🔒 Sua privacidade está protegida • Dados de outros pacientes nunca são visíveis",
+            quotaLabel: "Vagas disponíveis para a data selecionada",
+            dateLabel: "📅 Data da consulta *",
+            nameLabel: "👤 Seu nome completo *",
+            namePlaceholder: "Ex: Ana Maria Silva",
+            hospitalLabel: "🏥 Hospital / Clínica *",
+            hospitalPlaceholder: "Ex: Hospital Santa Catarina",
+            addressLabel: "📍 Endereço (opcional)",
+            addressPlaceholder: "Rua, número, bairro",
+            specialtyLabel: "🔬 Especialidade médica *",
+            timeLabel: "⏰ Horário preferido *",
+            bookBtn: "✅ Confirmar meu agendamento",
+            refreshBtn: "🔄 Atualizar disponibilidade",
+            infoText: "⚡ Este portal lê a disponibilidade da agenda do administrador.<br>Seu agendamento aparecerá no sistema do administrador imediatamente.<br><strong>Limite diário: 30 consultas por dia.</strong>",
+            fullyBooked: "❌ Totalmente lotado. Por favor, escolha outra data.",
+            lowAvailability: (remaining) => `⚠️ Apenas ${remaining} vaga(s) restantes! Agende logo.`,
+            available: (remaining) => `✅ ${remaining} vaga(s) disponíveis.`,
+            selectDate: "Selecione uma data",
+            lastUpdated: "Última atualização",
+            bookingSuccess: (patient, date, time, remaining) => `✅ Agendamento confirmado! ${patient}, sua consulta em ${date} às ${time} foi agendada. ${remaining} vaga(s) restante(s).`,
+            quotaExceeded: (date, limit) => `❌ Não há vagas disponíveis em ${date}. Máximo de ${limit} consultas por dia.`,
+            duplicateBooking: (date, time) => `⚠️ Você já tem um agendamento pendente em ${date} às ${time}.`,
+            fillRequired: "Por favor, preencha todos os campos obrigatórios",
+            invalidTime: "Formato de horário inválido. Use HH:MM (24 horas)",
+            processing: "⏳ Processando...",
+            refreshComplete: "Disponibilidade atualizada",
+            adminUpdate: "📊 Disponibilidade atualizada pelo administrador",
+            errorOccurred: "Ocorreu um erro. Tente novamente.",
+            pleaseWait: "Aguarde, processando sua solicitação..."
+        },
+        es: {
+            title: "Portal del Paciente",
+            subtitle: "Reserve su cita médica de forma segura",
+            privacyBadge: "🔒 Su privacidad está protegida • Los datos de otros pacientes nunca son visibles",
+            quotaLabel: "Espacios disponibles para la fecha seleccionada",
+            dateLabel: "📅 Fecha de la cita *",
+            nameLabel: "👤 Su nombre completo *",
+            namePlaceholder: "Ej: Ana María Silva",
+            hospitalLabel: "🏥 Hospital / Clínica *",
+            hospitalPlaceholder: "Ej: Hospital Santa Catarina",
+            addressLabel: "📍 Dirección (opcional)",
+            addressPlaceholder: "Calle, número, barrio",
+            specialtyLabel: "🔬 Especialidad médica *",
+            timeLabel: "⏰ Hora preferida *",
+            bookBtn: "✅ Confirmar mi cita",
+            refreshBtn: "🔄 Actualizar disponibilidad",
+            infoText: "⚡ Este portal lee la disponibilidad de la agenda del administrador.<br>Su reserva aparecerá en el sistema del administrador inmediatamente.<br><strong>Límite diario: 30 citas por día.</strong>",
+            fullyBooked: "❌ Completamente lleno. Por favor, elija otra fecha.",
+            lowAvailability: (remaining) => `⚠️ ¡Solo quedan ${remaining} espacio(s)! Reserve pronto.`,
+            available: (remaining) => `✅ ${remaining} espacio(s) disponibles.`,
+            selectDate: "Seleccione una fecha",
+            lastUpdated: "Última actualización",
+            bookingSuccess: (patient, date, time, remaining) => `✅ ¡Cita confirmada! ${patient}, su cita el ${date} a las ${time} ha sido reservada. ${remaining} espacio(s) restante(s).`,
+            quotaExceeded: (date, limit) => `❌ No hay espacios disponibles el ${date}. Máximo de ${limit} citas por día.`,
+            duplicateBooking: (date, time) => `⚠️ Ya tiene una reserva pendiente el ${date} a las ${time}.`,
+            fillRequired: "Por favor, complete todos los campos obligatorios",
+            invalidTime: "Formato de hora inválido. Use HH:MM (24 horas)",
+            processing: "⏳ Procesando...",
+            refreshComplete: "Disponibilidad actualizada",
+            adminUpdate: "📊 Disponibilidad actualizada por el administrador",
+            errorOccurred: "Ocurrió un error. Por favor, intente de nuevo.",
+            pleaseWait: "Espere, procesando su solicitud..."
+        }
+    };
+
+    //let currentLang = 'pt';
+    let currentLang = navigator.language.slice(0,2);
+    if (!['pt', 'en', 'es'].includes(currentLang)) {
+    currentLang = 'en';
+}
+
+    // ========== CONFIGURATION ==========
+    const QUOTA_INDEX_KEY = 'public_quota_index';
+    const USER_BOOKINGS_KEY = 'user_pending_bookings';
+    const DAILY_LIMIT = 30;
+    
+    let currentQuotaMap = {};
+    let isSubmitting = false;
+    
+    // ========== UPDATE UI LANGUAGE ==========
+    function updateUILanguage() {
+        const t = translations[currentLang];
+        
+        document.getElementById('titleText').innerText = t.title;
+        document.getElementById('subtitleText').innerText = t.subtitle;
+        document.getElementById('privacyBadge').innerHTML = t.privacyBadge;
+        document.getElementById('quotaLabel').innerText = t.quotaLabel;
+        document.getElementById('dateLabel').innerHTML = t.dateLabel;
+        document.getElementById('nameLabel').innerHTML = t.nameLabel;
+        document.getElementById('hospitalLabel').innerHTML = t.hospitalLabel;
+        document.getElementById('addressLabel').innerHTML = t.addressLabel;
+        document.getElementById('specialtyLabel').innerHTML = t.specialtyLabel;
+        document.getElementById('timeLabel').innerHTML = t.timeLabel;
+        document.getElementById('bookBtn').innerHTML = t.bookBtn;
+        document.getElementById('refreshBtn').innerHTML = t.refreshBtn;
+        document.getElementById('infoText').innerHTML = t.infoText;
+        
+        // Update placeholders
+        document.getElementById('patientName').placeholder = t.namePlaceholder;
+        document.getElementById('hospitalInput').placeholder = t.hospitalPlaceholder;
+        document.getElementById('addressInput').placeholder = t.addressPlaceholder;
+        
+        // Update specialty options text based on language
+        updateSpecialtyOptions();
+        
+        // Refresh quota display with new language
+        updateQuotaDisplay();
+        
+        // Update active button style
+        document.querySelectorAll('.lang-btn').forEach(btn => {
+            if (btn.dataset.lang === currentLang) {
+                btn.classList.add('active');
+            } else {
+                btn.classList.remove('active');
+            }
+        });
+    }
+    
+    function updateSpecialtyOptions() {
+        const specialties = {
+            en: ['General Practice', 'Cardiology', 'Dermatology', 'Pediatrics', 'Orthopedics', 'Ophthalmology', 'Neurology', 'Gynecology'],
+            pt: ['Clínico Geral', 'Cardiologia', 'Dermatologia', 'Pediatria', 'Ortopedia', 'Oftalmologia', 'Neurologia', 'Ginecologia'],
+            es: ['Medicina General', 'Cardiología', 'Dermatología', 'Pediatría', 'Ortopedia', 'Oftalmología', 'Neurología', 'Ginecología']
+        };
+        
+        const select = document.getElementById('specialtySelect');
+        const currentValue = select.value;
+        const specialtyList = specialties[currentLang];
+        
+        select.innerHTML = '';
+        specialtyList.forEach(specialty => {
+            const option = document.createElement('option');
+            option.value = specialty;
+            option.textContent = specialty;
+            select.appendChild(option);
+        });
+        
+        // Try to restore previous selection if it matches
+        if (specialtyList.includes(currentValue)) {
+            select.value = currentValue;
+        }
+    }
+    
+    // ========== HELPER FUNCTIONS ==========
+    function showMessage(msg, type = 'success') {
+        const div = document.createElement('div');
+        div.className = `message ${type}`;
+        div.innerText = msg;
+        document.body.appendChild(div);
+        setTimeout(() => div.remove(), 4000);
+    }
+    
+    function formatDateForDisplay(dateStr) {
+        if (!dateStr) return '';
+        const [year, month, day] = dateStr.split('-');
+        if (currentLang === 'en') {
+            return `${month}/${day}/${year}`;
+        }
+        return `${day}/${month}/${year}`;
+    }
+    
+    function capitalizeName(str) {
+        if (!str) return '';
+        return str.trim().split(/\s+/).map(word => 
+            word.charAt(0).toUpperCase() + word.slice(1).toLowerCase()
+        ).join(' ');
+    }
+    
+    function animateQuotaUpdate() {
+        const panel = document.getElementById('quotaPanel');
+        const numberSpan = document.getElementById('availableSlots');
+        panel.classList.add('quota-updating');
+        numberSpan.classList.add('quota-updating');
+        setTimeout(() => {
+            panel.classList.remove('quota-updating');
+            numberSpan.classList.remove('quota-updating');
+        }, 300);
+    }
+    
+    // ========== READ QUOTA FROM ADMIN'S PUBLIC INDEX ==========
+    function loadQuotaFromAdmin() {
+        const stored = localStorage.getItem(QUOTA_INDEX_KEY);
+        if (!stored) {
+            return { quota: {}, dailyLimit: DAILY_LIMIT, lastUpdated: null };
+        }
+        try {
+            const data = JSON.parse(stored);
+            return {
+                quota: data.quota || {},
+                dailyLimit: data.dailyLimit || DAILY_LIMIT,
+                lastUpdated: data.lastUpdated
+            };
+        } catch(e) {
+            return { quota: {}, dailyLimit: DAILY_LIMIT, lastUpdated: null };
+        }
+    }
+    
+    function updateQuotaDisplay() {
+        const t = translations[currentLang];
+        const date = dateInput.value;
+        
+        if (!date) {
+            document.getElementById('availableSlots').innerText = '—';
+            document.getElementById('quotaStatus').innerHTML = t.selectDate;
+            document.getElementById('lastUpdated').innerHTML = '';
+            return;
+        }
+        
+        const quotaData = loadQuotaFromAdmin();
+        currentQuotaMap = quotaData.quota;
+        const used = currentQuotaMap[date] || 0;
+        const remaining = DAILY_LIMIT - used;
+        
+        const pendingCount = getPendingCountForDate(date);
+        const effectiveRemaining = remaining - pendingCount;
+        
+        document.getElementById('availableSlots').innerHTML = `${effectiveRemaining} / ${DAILY_LIMIT}`;
+        
+        const statusDiv = document.getElementById('quotaStatus');
+        if (effectiveRemaining <= 0) {
+            statusDiv.innerHTML = t.fullyBooked;
+            statusDiv.className = 'quota-status full';
+        } else if (effectiveRemaining <= 5) {
+            statusDiv.innerHTML = t.lowAvailability(effectiveRemaining);
+            statusDiv.className = 'quota-status low';
+        } else {
+            statusDiv.innerHTML = t.available(effectiveRemaining);
+            statusDiv.className = 'quota-status available';
+        }
+        
+        if (quotaData.lastUpdated) {
+            const lastUpdate = new Date(quotaData.lastUpdated);
+            document.getElementById('lastUpdated').innerHTML = `${t.lastUpdated}: ${lastUpdate.toLocaleTimeString()}`;
+        } else {
+            document.getElementById('lastUpdated').innerHTML = '';
+        }
+    }
+    
+    function forceRefreshQuota() {
+        const t = translations[currentLang];
+        animateQuotaUpdate();
+        updateQuotaDisplay();
+        showMessage(t.refreshComplete, 'info');
+    }
+    
+    function getPendingCountForDate(date) {
+        const stored = localStorage.getItem(USER_BOOKINGS_KEY);
+        if (!stored) return 0;
+        try {
+            const bookings = JSON.parse(stored);
+            return bookings.filter(b => b.date === date && b.status === 'pending' && !b.syncedToAdmin).length;
+        } catch(e) {
+            return 0;
+        }
+    }
+    
+    function saveUserBooking(booking) {
+        let userBookings = [];
+        const stored = localStorage.getItem(USER_BOOKINGS_KEY);
+        if (stored) {
+            try {
+                userBookings = JSON.parse(stored);
+            } catch(e) {}
+        }
+        
+        booking.id = Date.now() + '_' + Math.random().toString(36).substr(2, 6);
+        booking.createdAt = new Date().toISOString();
+        booking.status = 'pending';
+        booking.source = 'patient_portal';
+        booking.syncedToAdmin = false;
+        
+        userBookings.push(booking);
+        localStorage.setItem(USER_BOOKINGS_KEY, JSON.stringify(userBookings));
+        return booking;
+    }
+    
+    async function bookAppointment() {
+        const t = translations[currentLang];
+        
+        if (isSubmitting) {
+            showMessage(t.pleaseWait, 'warning');
+            return;
+        }
+        
+        const date = dateInput.value;
+        let patient = document.getElementById('patientName').value.trim();
+        const hospital = document.getElementById('hospitalInput').value.trim();
+        const address = document.getElementById('addressInput').value.trim();
+        const specialty = document.getElementById('specialtySelect').value;
+        const time = document.getElementById('timeInput').value;
+        
+        if (!date || !patient || !hospital || !time) {
+            showMessage(t.fillRequired, 'error');
+            return;
+        }
+        
+        if (!/^([01]\d|2[0-3]):([0-5]\d)$/.test(time)) {
+            showMessage(t.invalidTime, 'error');
+            return;
+        }
+        
+        const quotaData = loadQuotaFromAdmin();
+        const used = quotaData.quota[date] || 0;
+        const pendingLocal = getPendingCountForDate(date);
+        const totalUsed = used + pendingLocal;
+        
+        if (totalUsed >= DAILY_LIMIT) {
+            showMessage(t.quotaExceeded(formatDateForDisplay(date), DAILY_LIMIT), 'error');
+            updateQuotaDisplay();
+            return;
+        }
+        
+        patient = capitalizeName(patient);
+        
+        const stored = localStorage.getItem(USER_BOOKINGS_KEY);
+        if (stored) {
+            try {
+                const userBookings = JSON.parse(stored);
+                const duplicate = userBookings.find(b => 
+                    b.date === date && 
+                    b.time === time && 
+                    b.patient.toLowerCase() === patient.toLowerCase() &&
+                    b.status !== 'cancelled'
+                );
+                if (duplicate) {
+                    showMessage(t.duplicateBooking(formatDateForDisplay(date), time), 'warning');
+                    return;
+                }
+            } catch(e) {}
+        }
+        
+        isSubmitting = true;
+        const bookBtn = document.getElementById('bookBtn');
+        const originalText = bookBtn.innerText;
+        bookBtn.innerText = t.processing;
+        bookBtn.disabled = true;
+        
+        try {
+            const booking = {
+                patient: patient,
+                hospital: hospital,
+                address: address,
+                specialty: specialty,
+                date: date,
+                time: time
+            };
+            
+            saveUserBooking(booking);
+            animateQuotaUpdate();
+            updateQuotaDisplay();
+            
+            document.getElementById('patientName').value = '';
+            document.getElementById('hospitalInput').value = '';
+            document.getElementById('addressInput').value = '';
+            document.getElementById('timeInput').value = '';
+            document.getElementById('specialtySelect').selectedIndex = 0;
+            
+            const updatedUsed = (quotaData.quota[date] || 0) + getPendingCountForDate(date);
+            const remaining = DAILY_LIMIT - updatedUsed;
+            
+            showMessage(t.bookingSuccess(patient, formatDateForDisplay(date), time, remaining), 'success');
+            document.getElementById('patientName').focus();
+            
+        } catch (error) {
+            console.error('Booking error:', error);
+            showMessage(t.errorOccurred, 'error');
+            updateQuotaDisplay();
+        } finally {
+            isSubmitting = false;
+            bookBtn.innerText = originalText;
+            bookBtn.disabled = false;
+        }
+    }
+    
+    function listenForAdminUpdates() {
+        window.addEventListener('storage', (event) => {
+            const t = translations[currentLang];
+            if (event.key === QUOTA_INDEX_KEY) {
+                animateQuotaUpdate();
+                updateQuotaDisplay();
+                showMessage(t.adminUpdate, 'info');
+            }
+        });
+    }
+    
+    function setMinDate() {
+        const today = new Date();
+        const yyyy = today.getFullYear();
+        const mm = String(today.getMonth() + 1).padStart(2, '0');
+        const dd = String(today.getDate()).padStart(2, '0');
+        const todayStr = `${yyyy}-${mm}-${dd}`;
+        const dateInput = document.getElementById('dateInput');
+        dateInput.min = todayStr;
+        dateInput.value = todayStr;
+    }
+    
+    function bindEvents() {
+        const dateInput = document.getElementById('dateInput');
+        dateInput.addEventListener('change', () => {
+            animateQuotaUpdate();
+            updateQuotaDisplay();
+        });
+        
+        document.getElementById('bookBtn').addEventListener('click', bookAppointment);
+        document.getElementById('refreshBtn').addEventListener('click', () => forceRefreshQuota());
+        
+        const inputs = ['patientName', 'hospitalInput', 'timeInput'];
+        inputs.forEach(id => {
+            const el = document.getElementById(id);
+            if (el) {
+                el.addEventListener('keypress', (e) => {
+                    if (e.key === 'Enter') {
+                        e.preventDefault();
+                        bookAppointment();
+                    }
+                });
+            }
+        });
+        
+        document.querySelectorAll('.lang-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                currentLang = btn.dataset.lang;
+                updateUILanguage();
+                showMessage(`Language changed to ${currentLang.toUpperCase()}`, 'info');
+            });
+        });
+    }
+    
+    let refreshInterval = null;
+    function startAutoRefresh() {
+        if (refreshInterval) clearInterval(refreshInterval);
+        refreshInterval = setInterval(() => {
+            if (!isSubmitting) {
+                updateQuotaDisplay();
+            }
+        }, 15000);
+    }
+    
+    setMinDate();
+    bindEvents();
+    updateUILanguage();
+    updateQuotaDisplay();
+    startAutoRefresh();
+    listenForAdminUpdates();
+    
+    console.log('Patient portal ready with EN/PT/ES support.');
+</script>
+</body>
+</html>
